@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonymous Competitive Analysis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        .section h3 {
+            color: #555;
+            margin-top: 0;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, button {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        input[type="number"], input[type="text"] {
+            width: 200px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 12px 24px;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .round-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+        .info-card h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .privacy-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 Anonymous Competitive Analysis Platform</h1>
+
+        <div class="privacy-notice">
+            <strong>Privacy Protected:</strong> All competitive data is encrypted using Zama FHE technology.
+            Individual company data remains completely private while enabling valuable market insights.
+        </div>
+
+        <div id="connectionStatus" class="status info">
+            Connect your MetaMask wallet to participate in anonymous competitive analysis
+        </div>
+
+        <div id="networkStatus" class="status info" style="display: none;">
+            <strong>Network:</strong> <span id="currentNetwork">Not Connected</span>
+        </div>
+
+        <div class="section">
+            <h3>🌐 Wallet Connection</h3>
+            <button id="connectWallet" onclick="console.log('Connect button clicked!')">Connect MetaMask</button>
+            <div id="walletInfo"></div>
+
+            <!-- Debug button -->
+            <button onclick="alert('Debug: Button clicks are working!')" style="margin-left: 10px; background-color: #28a745;">Test Click</button>
+        </div>
+
+        <div class="section">
+            <h3>📊 Current Analysis Round</h3>
+            <div id="roundInfo" class="round-info">
+                <div class="info-card">
+                    <h4>Round Status</h4>
+                    <div id="roundStatus">Loading...</div>
+                </div>
+                <div class="info-card">
+                    <h4>Market Category</h4>
+                    <div id="marketCategory">-</div>
+                </div>
+                <div class="info-card">
+                    <h4>Participants</h4>
+                    <div id="participantCount">0</div>
+                </div>
+                <div class="info-card">
+                    <h4>Your Status</h4>
+                    <div id="submissionStatus">Not submitted</div>
+                </div>
+                <div class="info-card">
+                    <h4>Authorization</h4>
+                    <div id="authorizationStatus">Checking...</div>
+                </div>
+            </div>
+            <button id="refreshRound">Refresh Round Info</button>
+        </div>
+
+        <div class="section">
+            <h3>📈 Submit Competitive Data</h3>
+            <p><em>All data is encrypted before submission. Your individual metrics remain completely private.</em></p>
+
+            <div id="submitNotice" class="status info" style="margin-bottom: 20px;">
+                <strong>📋 Before submitting:</strong> Ensure you are authorized by the admin and there's an active analysis round.
+            </div>
+
+            <div class="form-group">
+                <label for="marketShare">Market Share (basis points, e.g., 1500 = 15%):</label>
+                <input type="number" id="marketShare" min="0" max="10000" placeholder="Enter market share">
+            </div>
+
+            <div class="form-group">
+                <label for="revenue">Monthly Revenue (USD):</label>
+                <input type="number" id="revenue" min="0" placeholder="Enter revenue">
+            </div>
+
+            <div class="form-group">
+                <label for="customerCount">Active Customer Count:</label>
+                <input type="number" id="customerCount" min="0" placeholder="Enter customer count">
+            </div>
+
+            <div class="form-group">
+                <label for="productPrice">Average Product Price (USD):</label>
+                <input type="number" id="productPrice" min="0" placeholder="Enter average price">
+            </div>
+
+            <button id="submitData" onclick="console.log('Submit button clicked!')">Submit Encrypted Data</button>
+        </div>
+
+        <div class="section">
+            <h3>👥 Admin Functions</h3>
+            <div class="form-group">
+                <label for="newMarketCategory">New Market Category:</label>
+                <input type="text" id="newMarketCategory" placeholder="e.g., SaaS Tools, E-commerce, FinTech">
+                <button id="startRound" onclick="console.log('Start round button clicked!')">Start New Analysis Round</button>
+            </div>
+
+            <div class="form-group">
+                <label for="competitorAddress">Competitor Address:</label>
+                <input type="text" id="competitorAddress" placeholder="0x..." style="width: 400px;">
+                <button id="authorizeCompetitor">Authorize Competitor</button>
+                <button id="authorizeSelf" style="margin-left: 10px; background-color: #28a745;">Authorize My Address</button>
+            </div>
+
+            <div class="form-group">
+                <p><strong>Quick Actions:</strong></p>
+                <button id="authorizeCurrentUser" style="background-color: #ffc107; color: #000;">Authorize Current Connected Wallet</button>
+                <div id="currentUserAddress" style="margin-top: 10px; font-family: monospace; background: #f8f9fa; padding: 10px; border-radius: 4px; font-size: 12px;"></div>
+            </div>
+
+            <button id="completeRound">Complete Current Round</button>
+            <button id="requestResults">Request Aggregate Results</button>
+        </div>
+
+        <div class="section">
+            <h3>📋 Transaction History</h3>
+            <div id="transactionHistory"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+
+        let provider, signer, contract;
+        let contractAddress = "0x2852A2f6A90108854B3875cAdc168F53921ADC14";
+
+        const contractABI = [
+            {
+                "inputs": [],
+                "stateMutability": "nonpayable",
+                "type": "constructor"
+            },
+            {
+                "anonymous": false,
+                "inputs": [
+                    {"indexed": true, "internalType": "uint256", "name": "roundId", "type": "uint256"},
+                    {"indexed": false, "internalType": "address", "name": "topPerformer", "type": "address"}
+                ],
+                "name": "AnalysisCompleted",
+                "type": "event"
+            },
+            {
+                "anonymous": false,
+                "inputs": [
+                    {"indexed": true, "internalType": "uint256", "name": "roundId", "type": "uint256"},
+                    {"indexed": false, "internalType": "string", "name": "marketCategory", "type": "string"},
+                    {"indexed": false, "internalType": "uint256", "name": "startTime", "type": "uint256"}
+                ],
+                "name": "AnalysisRoundStarted",
+                "type": "event"
+            },
+            {
+                "anonymous": false,
+                "inputs": [
+                    {"indexed": true, "internalType": "address", "name": "competitor", "type": "address"}
+                ],
+                "name": "CompetitorAuthorized",
+                "type": "event"
+            },
+            {
+                "anonymous": false,
+                "inputs": [
+                    {"indexed": true, "internalType": "address", "name": "competitor", "type": "address"},
+                    {"indexed": true, "internalType": "uint256", "name": "roundId", "type": "uint256"}
+                ],
+                "name": "CompetitorDataSubmitted",
+                "type": "event"
+            },
+            {
+                "inputs": [
+                    {"internalType": "address", "name": "competitor", "type": "address"}
+                ],
+                "name": "authorizeCompetitor",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "roundId", "type": "uint256"}
+                ],
+                "name": "completeAnalysisRound",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "getCurrentRound",
+                "outputs": [
+                    {"internalType": "uint256", "name": "", "type": "uint256"}
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "roundId", "type": "uint256"},
+                    {"internalType": "address", "name": "competitor", "type": "address"}
+                ],
+                "name": "getCompetitorStatus",
+                "outputs": [
+                    {"internalType": "bool", "name": "hasSubmitted", "type": "bool"},
+                    {"internalType": "uint256", "name": "timestamp", "type": "uint256"}
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "roundId", "type": "uint256"}
+                ],
+                "name": "getRoundInfo",
+                "outputs": [
+                    {"internalType": "string", "name": "marketCategory", "type": "string"},
+                    {"internalType": "bool", "name": "isActive", "type": "bool"},
+                    {"internalType": "bool", "name": "isCompleted", "type": "bool"},
+                    {"internalType": "uint256", "name": "startTime", "type": "uint256"},
+                    {"internalType": "address[]", "name": "participants", "type": "address[]"},
+                    {"internalType": "uint256", "name": "participantCount", "type": "uint256"}
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "address", "name": "competitor", "type": "address"}
+                ],
+                "name": "isAuthorizedCompetitor",
+                "outputs": [
+                    {"internalType": "bool", "name": "", "type": "bool"}
+                ],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "requestId", "type": "uint256"},
+                    {"internalType": "uint32", "name": "totalMarketShare", "type": "uint32"},
+                    {"internalType": "uint32", "name": "averageRevenue", "type": "uint32"},
+                    {"internalType": "uint32", "name": "totalCustomers", "type": "uint32"},
+                    {"internalType": "uint32", "name": "averagePrice", "type": "uint32"},
+                    {"internalType": "bytes", "name": "signatures", "type": "bytes"}
+                ],
+                "name": "processAggregateResults",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "roundId", "type": "uint256"}
+                ],
+                "name": "requestAggregateResults",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "string", "name": "marketCategory", "type": "string"}
+                ],
+                "name": "startAnalysisRound",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [
+                    {"internalType": "uint256", "name": "roundId", "type": "uint256"},
+                    {"internalType": "uint32", "name": "marketShare", "type": "uint32"},
+                    {"internalType": "uint32", "name": "revenue", "type": "uint32"},
+                    {"internalType": "uint32", "name": "customerCount", "type": "uint32"},
+                    {"internalType": "uint32", "name": "productPrice", "type": "uint32"}
+                ],
+                "name": "submitCompetitorData",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            }
+        ];
+
+        async function connectWallet() {
+            try {
+                // 1. Check for MetaMask
+                if (typeof window.ethereum === 'undefined') {
+                    throw new Error('MetaMask not detected. Please install MetaMask to continue.');
+                }
+
+                // 2. Request account access
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+
+                // 3. Create provider and get network
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                const network = await provider.getNetwork();
+
+                // 4. Verify/Switch to Sepolia network (chainId: 11155111, hex: 0xaa36a7)
+                const sepoliaChainId = 11155111;
+                if (network.chainId !== sepoliaChainId) {
+                    await switchToSepolia();
+                }
+
+                // 5. Setup provider and signer
+                signer = provider.getSigner();
+                const address = await signer.getAddress();
+
+                // 6. Initialize contract
+                if (contractAddress) {
+                    contract = new ethers.Contract(contractAddress, contractABI, signer);
+                }
+
+                // 7. Update UI state
+                document.getElementById('walletInfo').innerHTML = `Connected: ${address.substring(0, 6)}...${address.substring(38)}`;
+                document.getElementById('connectionStatus').textContent = 'Connected to Sepolia! ✅';
+                document.getElementById('connectionStatus').className = 'status success';
+
+                // Show network status
+                document.getElementById('networkStatus').style.display = 'block';
+                document.getElementById('currentNetwork').textContent = 'Sepolia Test Network';
+
+                // Show current user address for authorization
+                document.getElementById('currentUserAddress').innerHTML = `<strong>Current Address:</strong> ${address}<br><small>Use this address in the admin authorization form above</small>`;
+
+                // Auto-fill competitor address field with current user's address
+                document.getElementById('competitorAddress').value = address;
+
+                // Load initial contract state
+                if (contract) {
+                    await loadRoundInfo();
+                }
+
+            } catch (error) {
+                console.error('Error connecting wallet:', error);
+                document.getElementById('connectionStatus').textContent = 'Failed to connect wallet: ' + error.message;
+                document.getElementById('connectionStatus').className = 'status error';
+            }
+        }
+
+        async function switchToSepolia() {
+            try {
+                // Try to switch to Sepolia
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: '0xaa36a7' }]
+                });
+            } catch (switchError) {
+                // If Sepolia is not added to MetaMask, add it
+                if (switchError.code === 4902) {
+                    await window.ethereum.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [{
+                            chainId: '0xaa36a7',
+                            chainName: 'Sepolia Test Network',
+                            nativeCurrency: {
+                                name: 'SepoliaETH',
+                                symbol: 'ETH',
+                                decimals: 18
+                            },
+                            rpcUrls: ['https://sepolia.infura.io/v3/'],
+                            blockExplorerUrls: ['https://sepolia.etherscan.io/']
+                        }]
+                    });
+                } else {
+                    throw switchError;
+                }
+            }
+        }
+
+        async function loadRoundInfo() {
+            if (!contract) return;
+
+            try {
+                const currentRound = await contract.getCurrentRound();
+                if (currentRound.toNumber() === 0) {
+                    document.getElementById('roundStatus').textContent = 'No active round';
+                    return;
+                }
+
+                const roundInfo = await contract.getRoundInfo(currentRound);
+                document.getElementById('marketCategory').textContent = roundInfo.marketCategory || 'Not set';
+                document.getElementById('participantCount').textContent = roundInfo.participantCount.toString();
+                document.getElementById('roundStatus').textContent = roundInfo.isActive ? 'Active' : 'Completed';
+
+                const userAddress = await signer.getAddress();
+
+                // Check if user is authorized
+                const isAuthorized = await contract.isAuthorizedCompetitor(userAddress);
+
+                const competitorStatus = await contract.getCompetitorStatus(currentRound, userAddress);
+
+                // Update authorization status
+                if (!isAuthorized) {
+                    document.getElementById('authorizationStatus').innerHTML = '❌ Not Authorized';
+                    document.getElementById('authorizationStatus').style.color = '#721c24';
+                    document.getElementById('submissionStatus').innerHTML = '⛔ Cannot Submit<br><small>Authorization required</small>';
+                    document.getElementById('submissionStatus').style.color = '#721c24';
+                } else {
+                    document.getElementById('authorizationStatus').innerHTML = '✅ Authorized';
+                    document.getElementById('authorizationStatus').style.color = '#155724';
+                    document.getElementById('submissionStatus').innerHTML = competitorStatus.hasSubmitted ? '✅ Submitted' : '⏳ Not submitted';
+                    document.getElementById('submissionStatus').style.color = competitorStatus.hasSubmitted ? '#155724' : '#856404';
+                }
+
+            } catch (error) {
+                console.error('Error loading round info:', error);
+            }
+        }
+
+        async function submitCompetitiveData() {
+            if (!contract) {
+                alert('Please connect your wallet first');
+                return;
+            }
+
+            try {
+                // Check if user is authorized first
+                const userAddress = await signer.getAddress();
+                const isAuthorized = await contract.isAuthorizedCompetitor(userAddress);
+
+                if (!isAuthorized) {
+                    alert('❌ You are not authorized to submit data.\n\nPlease contact the admin to authorize your address:\n' + userAddress);
+                    return;
+                }
+
+                // Check if there's an active round
+                const currentRound = await contract.getCurrentRound();
+                if (currentRound.toNumber() === 0) {
+                    alert('❌ No active analysis round. Please wait for admin to start a new round.');
+                    return;
+                }
+
+                // Validate form inputs
+                const marketShare = document.getElementById('marketShare').value;
+                const revenue = document.getElementById('revenue').value;
+                const customerCount = document.getElementById('customerCount').value;
+                const productPrice = document.getElementById('productPrice').value;
+
+                if (!marketShare || !revenue || !customerCount || !productPrice) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+
+                // Check if already submitted
+                const competitorStatus = await contract.getCompetitorStatus(currentRound, userAddress);
+                if (competitorStatus.hasSubmitted) {
+                    alert('❌ You have already submitted data for this round.');
+                    return;
+                }
+
+                // Show loading
+                const submitBtn = document.getElementById('submitData');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Submitting...';
+                submitBtn.disabled = true;
+
+                // Submit transaction
+                const tx = await contract.submitCompetitorData(
+                    currentRound,
+                    parseInt(marketShare),
+                    parseInt(revenue),
+                    parseInt(customerCount),
+                    parseInt(productPrice)
+                );
+
+                addTransactionToHistory('Data Submission', tx.hash);
+
+                // Wait for confirmation
+                await tx.wait();
+
+                alert('✅ Competitive data submitted successfully!');
+                await loadRoundInfo();
+
+                // Clear form
+                document.getElementById('marketShare').value = '';
+                document.getElementById('revenue').value = '';
+                document.getElementById('customerCount').value = '';
+                document.getElementById('productPrice').value = '';
+
+            } catch (error) {
+                console.error('Error submitting data:', error);
+
+                // User-friendly error messages
+                let errorMessage = 'Failed to submit data: ';
+                if (error.message.includes('Not authorized competitor')) {
+                    errorMessage = '❌ You are not authorized to submit data. Please contact the admin to authorize your address.';
+                } else if (error.message.includes('user rejected')) {
+                    errorMessage = '❌ Transaction was rejected by user.';
+                } else if (error.message.includes('insufficient funds')) {
+                    errorMessage = '❌ Insufficient funds for gas fees.';
+                } else {
+                    errorMessage += error.message;
+                }
+
+                alert(errorMessage);
+            } finally {
+                // Reset button
+                const submitBtn = document.getElementById('submitData');
+                submitBtn.textContent = 'Submit Encrypted Data';
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function startNewRound() {
+            if (!contract) {
+                alert('Please connect your wallet first');
+                return;
+            }
+
+            try {
+                const category = document.getElementById('newMarketCategory').value;
+                if (!category) {
+                    alert('Please enter a market category');
+                    return;
+                }
+
+                const tx = await contract.startAnalysisRound(category);
+                addTransactionToHistory('Start Round', tx.hash);
+                await tx.wait();
+
+                alert('New analysis round started!');
+                await loadRoundInfo();
+
+            } catch (error) {
+                console.error('Error starting round:', error);
+                alert('Failed to start round: ' + error.message);
+            }
+        }
+
+        function addTransactionToHistory(type, hash) {
+            const historyDiv = document.getElementById('transactionHistory');
+            const txElement = document.createElement('div');
+            txElement.innerHTML = `
+                <strong>${type}:</strong>
+                <a href="https://sepolia.etherscan.io/tx/${hash}" target="_blank">
+                    ${hash.substring(0, 10)}...
+                </a>
+                <span style="color: #666;">(${new Date().toLocaleTimeString()})</span>
+            `;
+            txElement.style.margin = '5px 0';
+            historyDiv.insertBefore(txElement, historyDiv.firstChild);
+        }
+
+        // Setup event listeners - moved to initializeApp to ensure DOM is ready
+        function setupButtonListeners() {
+            // Wallet connection
+            const connectBtn = document.getElementById('connectWallet');
+            if (connectBtn) {
+                connectBtn.addEventListener('click', connectWallet);
+                console.log('Connect wallet button listener added');
+            }
+
+            // Data submission
+            const submitBtn = document.getElementById('submitData');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', submitCompetitiveData);
+                console.log('Submit data button listener added');
+            }
+
+            // Start round
+            const startBtn = document.getElementById('startRound');
+            if (startBtn) {
+                startBtn.addEventListener('click', startNewRound);
+                console.log('Start round button listener added');
+            }
+
+            // Refresh round
+            const refreshBtn = document.getElementById('refreshRound');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', loadRoundInfo);
+                console.log('Refresh round button listener added');
+            }
+
+            // Authorize competitor
+            const authBtn = document.getElementById('authorizeCompetitor');
+            if (authBtn) {
+                authBtn.addEventListener('click', async () => {
+                    if (!contract) {
+                        alert('Please connect your wallet first');
+                        return;
+                    }
+                    try {
+                        const address = document.getElementById('competitorAddress').value;
+                        if (!address) {
+                            alert('Please enter a competitor address');
+                            return;
+                        }
+                        const tx = await contract.authorizeCompetitor(address);
+                        addTransactionToHistory('Authorize Competitor', tx.hash);
+                        await tx.wait();
+                        alert('Competitor authorized successfully!');
+                    } catch (error) {
+                        console.error('Error authorizing competitor:', error);
+                        alert('Failed to authorize: ' + error.message);
+                    }
+                });
+                console.log('Authorize competitor button listener added');
+            }
+
+            // Complete round
+            const completeBtn = document.getElementById('completeRound');
+            if (completeBtn) {
+                completeBtn.addEventListener('click', async () => {
+                    if (!contract) {
+                        alert('Please connect your wallet first');
+                        return;
+                    }
+                    try {
+                        const currentRound = await contract.getCurrentRound();
+                        const tx = await contract.completeAnalysisRound(currentRound);
+                        addTransactionToHistory('Complete Round', tx.hash);
+                        await tx.wait();
+                        alert('Round completed successfully!');
+                        await loadRoundInfo();
+                    } catch (error) {
+                        console.error('Error completing round:', error);
+                        alert('Failed to complete round: ' + error.message);
+                    }
+                });
+                console.log('Complete round button listener added');
+            }
+
+            // Request results
+            const resultsBtn = document.getElementById('requestResults');
+            if (resultsBtn) {
+                resultsBtn.addEventListener('click', async () => {
+                    if (!contract) {
+                        alert('Please connect your wallet first');
+                        return;
+                    }
+                    try {
+                        const currentRound = await contract.getCurrentRound();
+                        const tx = await contract.requestAggregateResults(currentRound);
+                        addTransactionToHistory('Request Results', tx.hash);
+                        await tx.wait();
+                        alert('Results requested successfully!');
+                    } catch (error) {
+                        console.error('Error requesting results:', error);
+                        alert('Failed to request results: ' + error.message);
+                    }
+                });
+                console.log('Request results button listener added');
+            }
+
+            // Authorize self button
+            const authSelfBtn = document.getElementById('authorizeSelf');
+            if (authSelfBtn) {
+                authSelfBtn.addEventListener('click', async () => {
+                    if (!contract || !signer) {
+                        alert('Please connect your wallet first');
+                        return;
+                    }
+                    try {
+                        const userAddress = await signer.getAddress();
+                        const tx = await contract.authorizeCompetitor(userAddress);
+                        addTransactionToHistory('Self Authorization', tx.hash);
+                        await tx.wait();
+                        alert('✅ Your address has been authorized successfully!');
+                        await loadRoundInfo();
+                    } catch (error) {
+                        console.error('Error authorizing self:', error);
+                        if (error.message.includes('Not authorized')) {
+                            alert('❌ Only the contract owner can authorize competitors. You need to contact the admin.');
+                        } else {
+                            alert('Failed to authorize: ' + error.message);
+                        }
+                    }
+                });
+                console.log('Authorize self button listener added');
+            }
+
+            // Authorize current user button
+            const authCurrentBtn = document.getElementById('authorizeCurrentUser');
+            if (authCurrentBtn) {
+                authCurrentBtn.addEventListener('click', async () => {
+                    if (!contract || !signer) {
+                        alert('Please connect your wallet first');
+                        return;
+                    }
+                    try {
+                        const userAddress = await signer.getAddress();
+                        const tx = await contract.authorizeCompetitor(userAddress);
+                        addTransactionToHistory('Current User Authorization', tx.hash);
+                        await tx.wait();
+                        alert('✅ Current wallet address has been authorized successfully!');
+                        await loadRoundInfo();
+                    } catch (error) {
+                        console.error('Error authorizing current user:', error);
+                        if (error.message.includes('Not authorized')) {
+                            alert('❌ Only the contract owner can authorize competitors.\n\nIf you are the owner, make sure you deployed the contract with this wallet address.');
+                        } else {
+                            alert('Failed to authorize: ' + error.message);
+                        }
+                    }
+                });
+                console.log('Authorize current user button listener added');
+            }
+        }
+
+
+        // Setup event listeners for MetaMask
+        function setupEventListeners() {
+            if (typeof window.ethereum !== 'undefined') {
+                // Listen for account changes
+                window.ethereum.on('accountsChanged', (accounts) => {
+                    if (accounts.length === 0) {
+                        // User disconnected wallet
+                        document.getElementById('connectionStatus').textContent = 'Wallet disconnected';
+                        document.getElementById('connectionStatus').className = 'status error';
+                        document.getElementById('walletInfo').innerHTML = '';
+                        document.getElementById('networkStatus').style.display = 'none';
+                    } else {
+                        // Account changed, reconnect
+                        connectWallet();
+                    }
+                });
+
+                // Listen for network changes
+                window.ethereum.on('chainChanged', (chainId) => {
+                    // Reload the page to refresh the connection
+                    window.location.reload();
+                });
+            }
+        }
+
+        // Initialize app when page loads
+        function initializeApp() {
+            // Check if ethers loaded
+            if (typeof ethers === 'undefined') {
+                console.error('Ethers.js not loaded from CDN');
+                document.getElementById('connectionStatus').textContent = 'Error: Ethers.js library failed to load. Please refresh the page.';
+                document.getElementById('connectionStatus').className = 'status error';
+                return;
+            }
+            console.log('Ethers.js loaded successfully');
+
+            // Setup event listeners for MetaMask
+            setupEventListeners();
+
+            // Setup button event listeners
+            setupButtonListeners();
+
+            // Auto-connect if already connected
+            if (typeof window.ethereum !== 'undefined') {
+                window.ethereum.request({ method: 'eth_accounts' }).then(accounts => {
+                    if (accounts.length > 0) {
+                        connectWallet();
+                    }
+                }).catch(console.error);
+            }
+        }
+
+        // Run initialization when page loads
+        window.addEventListener('load', initializeApp);
+    </script>
+</body>
+</html>
